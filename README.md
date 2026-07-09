@@ -1,189 +1,174 @@
 # Clasificador de noticias falsas en español
 
-Este proyecto compara tres enfoques para clasificar noticias falsas en español:
+Este proyecto implementa un sistema para clasificar noticias en español en dos categorías:
+
+- `real`
+- `fake`
+
+El objetivo es comparar distintos enfoques de procesamiento de lenguaje natural para detectar noticias falsas a partir del contenido textual.
+
+## Enfoques del proyecto
+
+El repositorio trabaja con tres familias de modelos:
 
 - modelos clásicos con `TF-IDF`
-- modelos secuenciales con `Word2Vec + LSTM / BiLSTM`
-- un Transformer basado en `BETO`
+- modelos secuenciales con `Word2Vec`, `LSTM` y `BiLSTM`
+- un modelo Transformer basado en `BETO`
 
-La configuración actual del repositorio ya está ajustada para trabajar con el dataset balanceado:
+Esto permite contrastar soluciones tradicionales de aprendizaje automático con arquitecturas neuronales más modernas.
+
+## Tipo de datos que usa
+
+El proyecto está preparado para trabajar con datasets en formato `CSV`.
+
+Las columnas principales son:
+
+- `Text`: contiene el texto de la noticia
+- `class`: contiene la etiqueta numérica
+
+La codificación usada en el proyecto es:
+
+- `0 = real`
+- `1 = fake`
+
+Cada fila representa una noticia independiente.
+
+## Dataset activo
+
+La configuración actual del repositorio apunta al dataset balanceado:
 
 `Datasets_Prueba/dataset_final_minimo.csv`
 
-## Estructura
+Ese archivo funciona como base principal para entrenamiento y evaluación.
+
+## Organización general
 
 ```text
 Clasificador de noticias/
 ├─ Datasets_Prueba/
 │  ├─ dataset_final.csv
 │  ├─ dataset_final_minimo.csv
-│  └─ otros datasets fuente
+│  └─ datasets fuente
 ├─ Proyecto/
 │  ├─ Archivos/
+│  │  ├─ loader.py
+│  │  ├─ preprocesamiento.py
 │  │  ├─ TF-IDF.py
 │  │  ├─ word2vec.py
-│  │  ├─ BETO.py
-│  │  ├─ loader.py
-│  │  ├─ runtime_config.py
+│  │  ├─ visuales_td.py
 │  │  └─ Modelos/
 │  │     ├─ Clasicos/
 │  │     ├─ Secuenciales/
 │  │     └─ Transformers/
-│  └─ Data/
-│     ├─ fakes1000.csv
-│     └─ Salidas/   (generado al entrenar; ignorado por git)
+│  ├─ Data/
+│  └─ Prueba/
 ├─ Colab_pipeline.ipynb
 ├─ requirements.txt
 ├─ requirements_colab.txt
 └─ README.md
 ```
 
-## Recomendación de uso
+## Componentes principales
 
-La ruta más práctica para este repositorio es:
+- [loader.py](C:/Users/luisl/Documents/Clasificador%20de%20noticias/Proyecto/Archivos/loader.py): carga el dataset y separa textos y etiquetas.
+- [preprocesamiento.py](C:/Users/luisl/Documents/Clasificador%20de%20noticias/Proyecto/Archivos/preprocesamiento.py): limpia y normaliza texto en español.
+- `TF-IDF.py`: genera representaciones vectoriales clásicas.
+- `word2vec.py`: entrena embeddings distribucionales.
+- `Modelos/Clasicos/`: contiene entrenamiento y visualización de modelos clásicos.
+- `Modelos/Secuenciales/`: contiene entrenamiento y visualización de LSTM y BiLSTM.
+- `Modelos/Transformers/`: contiene el ajuste fino del modelo BETO.
+- `Prueba/`: contiene scripts para probar noticias nuevas con el modelo entrenado.
 
-- `VS Code / Python local` para revisar y editar código
-- `Google Colab` para entrenar, sobre todo `Transformers`
+## Alcance del sistema
 
-El archivo recomendado para Colab es:
+El sistema está diseñado para recibir texto en español y producir una predicción binaria acompañada por probabilidades de confianza. Puede utilizarse para:
 
-- `Colab_pipeline.ipynb`
+- experimentar con distintos enfoques de clasificación
+- comparar desempeño entre modelos
+- probar noticias nuevas de forma individual o por lote
+- reutilizar datasets en formato estructurado
 
-## Preparación en Colab
+## Cómo ejecutar la clasificación desde cero
 
-1. Sube toda la carpeta `Clasificador de noticias` a tu Google Drive.
-2. Abre `Colab_pipeline.ipynb` en Colab.
-3. Selecciona:
-   - `Python 3`
-   - `GPU T4` si es la disponible
-4. Ejecuta primero las celdas de preparación:
-   - montar Drive
-   - `cd` a la carpeta del proyecto
-   - `nvidia-smi`
-   - instalación de dependencias
-   - verificación del entorno
+Si solo quieres clasificar noticias nuevas y no volver a entrenar los modelos, necesitas contar con la carpeta:
 
-La instalación correcta en Colab es:
+`Proyecto/Data/Salidas`
 
-```bash
-!pip install -q -r requirements_colab.txt
+Esa carpeta debe contener los archivos generados del modelo ya entrenado, especialmente los pesos y reportes del modelo Transformer. Si esa carpeta no existe o está incompleta, el proyecto no podrá hacer inferencia directamente y tendrías que volver a entrenar.
+
+### 1. Clonar o descargar el proyecto
+
+Descarga el repositorio completo en tu equipo y colócate dentro de la carpeta principal:
+
+```powershell
+cd "C:\ruta\al\proyecto\Clasificador de noticias"
 ```
 
-No uses `requirements.txt` en Colab, porque ese archivo viene de un entorno local y puede chocar con paquetes preinstalados de Google Colab.
+### 2. Crear y activar un entorno virtual
 
-## Verificación del entorno
-
-Después de instalar dependencias, ejecuta:
-
-```bash
-!python Proyecto/Archivos/check_runtime.py
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 ```
 
-La salida esperada debe confirmar:
+### 3. Instalar dependencias
 
-- dataset encontrado
-- `PyTorch CUDA: True`
-- GPU visible, por ejemplo `Tesla T4`
-- TensorFlow viendo una GPU
-
-## Orden de ejecución
-
-### 1. Modelos clásicos
-
-```bash
-!python Proyecto/Archivos/TF-IDF.py
-!python Proyecto/Archivos/Modelos/Clasicos/train.py
-!python Proyecto/Archivos/Modelos/Clasicos/visual.py
+```powershell
+pip install -r requirements.txt
 ```
 
-### 2. Modelos secuenciales
+### 4. Verificar que exista la carpeta de salidas
 
-```bash
-!python Proyecto/Archivos/word2vec.py
-!python Proyecto/Archivos/Modelos/Secuenciales/train.py
-!python Proyecto/Archivos/Modelos/Secuenciales/visual.py
+Antes de clasificar, confirma que el proyecto ya tenga los artefactos entrenados en:
+
+`Proyecto/Data/Salidas`
+
+En particular, debe existir la ruta del modelo Transformer y sus checkpoints dentro de:
+
+`Proyecto/Data/Salidas/modelos/Transformers`
+
+### 5. Clasificar una sola noticia por texto
+
+Usa este comando:
+
+```powershell
+python Proyecto/Prueba/predict_beto.py --text "Aquí va el texto de la noticia"
 ```
 
-### 3. Transformers
+El script devuelve:
 
-Antes de entrenar Transformers en Colab, desactiva `wandb`:
+- el texto enviado
+- la clase predicha
+- la etiqueta `real` o `fake`
+- la probabilidad para cada clase
 
-```python
-%env WANDB_DISABLED=true
+### 6. Clasificar varias noticias desde un CSV
+
+El archivo de entrada debe estar en formato `CSV` y tener una columna llamada `Text`.
+
+Ejemplo:
+
+```csv
+Text
+"El gobierno anunció nuevas medidas económicas."
+"Circula en redes una supuesta cura milagrosa sin evidencia."
 ```
 
 Luego ejecuta:
 
-```bash
-!python Proyecto/Archivos/Modelos/Transformers/train.py
-!python Proyecto/Archivos/Modelos/Transformers/visual.py
+```powershell
+python Proyecto/Prueba/predict_beto.py --input-csv Proyecto/Prueba/noticias_ejemplo.csv --output-csv Proyecto/Prueba/predicciones_ejemplo.csv
 ```
 
-### 4. Comparativa global
+El archivo de salida contendrá:
 
-```bash
-!python Proyecto/Archivos/visuales_td.py
-```
+- `Text`
+- `pred_class`
+- `pred_label`
+- `prob_real`
+- `prob_fake`
 
-## Dónde se guardan las salidas
+## Nota sobre la carpeta de salidas
 
-Las salidas generadas se escriben en:
-
-- `Proyecto/Data/Salidas/modelos`
-- `Proyecto/Data/Salidas/reportes_clasicos`
-- `Proyecto/Data/Salidas/reportes_secuenciales`
-- `Proyecto/Data/Salidas/reportes_transformers`
-
-Esas salidas están ignoradas por git en este repositorio para no subir artefactos pesados generados automáticamente.
-
-## Dataset usado por defecto
-
-La ruta del dataset activo se centraliza en:
-
-- `Proyecto/Archivos/runtime_config.py`
-
-El valor por defecto es:
-
-`Datasets_Prueba/dataset_final_minimo.csv`
-
-Si quieres usar otro dataset en Colab y tiene columnas `Text` y `class`, puedes cambiarlo temporalmente así:
-
-```python
-%env NEWS_DATASET_PATH=/content/drive/MyDrive/Clasificador de noticias/Datasets_Prueba/mi_dataset.csv
-```
-
-## Archivos importantes
-
-- `Proyecto/Archivos/loader.py`: carga dataset y etiquetas
-- `Proyecto/Archivos/TF-IDF.py`: genera la representación TF-IDF
-- `Proyecto/Archivos/word2vec.py`: entrena Word2Vec
-- `Proyecto/Archivos/Modelos/Clasicos/train.py`: entrena SVM, Regresión Logística y Random Forest
-- `Proyecto/Archivos/Modelos/Secuenciales/train.py`: entrena LSTM y BiLSTM
-- `Proyecto/Archivos/Modelos/Transformers/train.py`: fine-tuning de BETO
-
-## Qué subir al repositorio
-
-Conviene subir:
-
-- código fuente
-- datasets base que sí quieras compartir
-- `Colab_pipeline.ipynb`
-- `requirements.txt`
-- `requirements_colab.txt`
-- este `README.md`
-
-No conviene subir:
-
-- `.venv`
-- `.agents`
-- `__pycache__`
-- `Proyecto/Data/Salidas`
-- artefactos pesados de entrenamiento generados automáticamente
-
-## Nota final
-
-El notebook antiguo:
-
-- `Proyecto/Archivos/Modelos/Transformers/Transforme_0.ipynb`
-
-queda como referencia histórica. La ruta recomendada actualmente es usar los scripts `train.py` y `visual.py`, que ya fueron ajustados para este repositorio.
+Las salidas de entrenamiento, reportes y modelos generados se almacenan dentro de `Proyecto/Data/Salidas`, pero esos artefactos no forman parte central de la explicación del repositorio y pueden regenerarse cuando se entrena nuevamente o descargándolos de 
+https://drive.google.com/drive/folders/1juR9jQg-03hZys3oTN--vV5FjWH14BAF?usp=sharing

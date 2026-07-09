@@ -1,0 +1,5 @@
+﻿Text,pred_class,pred_label,prob_real,prob_fake
+El gobierno anunció nuevas medidas económicas para contener la inflación durante el próximo trimestre.,0,real,0.9994787573814392,0.0005212563555687666
+Circula en redes que una bebida casera cura todas las enfermedades sin necesidad de médicos.,1,fake,0.00030945477192290127,0.9996905326843262
+La autoridad electoral informó la fecha oficial para el inicio de campañas.,0,real,0.9997311234474182,0.000268849398707971
+"Un portal asegura que un famoso actor fue arrestado por un crimen inexistente, pero no cita fuentes confiables.",1,fake,0.00017480665701441467,0.9998251795768738
